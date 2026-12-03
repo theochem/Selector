@@ -1778,3 +1778,17 @@ def test_continuous_dice_bool_and_narrow_int_dtypes():
     assert pytest.approx(continuous_dice(ones, ones)) == 1.0
     a = np.array([True, True, False])
     assert pytest.approx(continuous_dice(a, a)) == 1.0
+
+
+@pytest.mark.parametrize("method", ["isim", "esim"])
+def test_SimilarityIndex_nsamples_mismatch_warns(method):
+    """A wrong nsamples gives a warning and the number of rows is used."""
+    X = np.array([[1, 0, 1, 1], [1, 1, 0, 1], [0, 0, 1, 1.0]])
+    sim_idx = SimilarityIndex(method=method, sim_index="RR")
+    expected = sim_idx(X)
+    with pytest.warns(UserWarning, match="Doing calculations with 3 objects"):
+        result = sim_idx(X, nsamples=5)
+    assert_almost_equal(result, expected)
+    with pytest.warns(UserWarning, match="Doing calculations with 3 objects"):
+        counters = sim_idx._calculate_counters(X, nsamples=5)
+    assert counters == sim_idx._calculate_counters(X)

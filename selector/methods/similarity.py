@@ -673,11 +673,8 @@ class SimilarityIndex:
             c_total = np.sum(X, axis=0)
             if nsamples is not None and nsamples != len(X):
                 warnings.warn(
-                    f"Warning, specified number of objects {nsamples} is different from the number"
-                    " of objects in data {len_arr}\n"
-                    "Doing calculations with",
-                    nsamples,
-                    "objects.",
+                    f"Specified number of objects {nsamples} is different from the number of "
+                    f"objects in the data {len(X)}. Doing calculations with {len(X)} objects."
                 )
             nsamples = len(X)
 
@@ -871,11 +868,8 @@ class SimilarityIndex:
             c_total = np.sum(X, axis=0)
             if nsamples is not None and nsamples != len(X):
                 warnings.warn(
-                    f"Warning, specified number of objects {nsamples} is different from the number"
-                    " of objects in data {len_arr}\n"
-                    "Doing calculations with",
-                    nsamples,
-                    "objects.",
+                    f"Specified number of objects {nsamples} is different from the number of "
+                    f"objects in the data {len(X)}. Doing calculations with {len(X)} objects."
                 )
             nsamples = X.shape[0]
 
