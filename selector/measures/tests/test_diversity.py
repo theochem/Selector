@@ -249,6 +249,18 @@ def test_hypersphere_overlap_of_subset_with_only_corners_and_center():
     assert_almost_equal(true, expected)
 
 
+def test_hypersphere_overlap_of_subset_does_not_depend_on_order():
+    """Test the hypersphere overlap gives the edge penalty of every sample, also the last one."""
+    corner_pts = np.array([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]])
+    centers_pts = np.array([[0.5, 0.5]] * (100 - 4))
+    # Same points as above, but with the corners last
+    pts = np.vstack((centers_pts, corner_pts))
+    expected = 100.0 * 96 * 95 * 0.5 + 0.5 * 4.0
+    assert_almost_equal(hypersphere_overlap_of_subset(pts, pts), expected)
+    # A single sample at a corner only has the edge penalty, lambda = 0.5
+    assert_almost_equal(hypersphere_overlap_of_subset(pts, pts[-1:]), 0.5)
+
+
 def test_hypersphere_normalization_error():
     """Test the hypersphere overlap method raises error when normalization fails."""
     assert_raises(ValueError, hypersphere_overlap_of_subset, sample7, sample7)
