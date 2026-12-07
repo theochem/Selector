@@ -86,9 +86,8 @@ def test_grid_partitioning_equisized_dependent_on_simple_example():
 
 @pytest.mark.parametrize("numb_pts", [4])
 def test_grid_partitioning_equifrequent_dependent_on_simple_example(numb_pts):
-    r"""Test equifrequent dependent grid partitioning on an example where each bin has only one point."""
-    # Construct feature array where each molecule is known to be in which bin
-    # The grid is a uniform grid from 0 to 10 in X-axis and 0 to 11 on y-axis.
+    r"""Test equifrequent dependent grid partitioning on a grid with one extra point."""
+    # The grid is a uniform grid from 1 to 4 on the x-axis and 0 to 3 on the y-axis.
     x = np.linspace(0, 3, numb_pts)
     y = np.linspace(0, 3, numb_pts)
     X, Y = np.meshgrid(x, y)
@@ -96,13 +95,15 @@ def test_grid_partitioning_equifrequent_dependent_on_simple_example(numb_pts):
     # Make one bin have an extra point
     grid = np.vstack((grid, np.array([1.1, 0.0])))
 
-    # Here the number of cells should be equal to the number of points in each dimension
-    #  excluding the extra point, so that the answer is unique/known.
     collector = GridPartition(nbins_axis=numb_pts, bin_method="equifrequent_dependent")
-    # Sort the points so that they're comparable to the expected answer.
-    selected_ids = np.sort(collector.select(grid, size=len(grid) - 1))
-    expected = np.arange(len(grid) - 1)
-    assert_equal(selected_ids, expected)
+    bins = collector.get_bins_from_method(grid)
+    selected_ids = collector.select(grid, size=len(grid) - 1)
+    # Some bins have more than one point, and which of them are selected depends on the random
+    # seed and on the diversity of the bins. But every point is selected at most once, and
+    # every bin must have a selected point.
+    assert len(set(selected_ids)) == len(grid) - 1
+    for bin_ids in bins.values():
+        assert set(bin_ids) & set(selected_ids)
 
 
 @pytest.mark.parametrize("numb_pts", [10, 20, 30])
