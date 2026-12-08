@@ -158,7 +158,8 @@ class SelectionBase(ABC):
             if pop_clusters[unique_label] != 0:
                 # sample size_each_cluster ids from cluster labeled unique_label
                 cluster_ids = np.where(labels == unique_label)[0]
-                selected = self.select_from_cluster(x, size_sub, cluster_ids)
+                # size_sub is a numpy integer, pass it as int
+                selected = self.select_from_cluster(x, int(size_sub), cluster_ids)
                 selected_ids.append(cluster_ids[selected])
 
         return np.hstack(selected_ids).flatten().tolist()
