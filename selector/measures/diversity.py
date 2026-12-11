@@ -378,7 +378,7 @@ def hypersphere_overlap_of_subset(x: np.ndarray, x_subset: np.array) -> float:
 
     where :math:`i, j` is over the subset of samples, e.g. molecules,
     :math:`O(i, j)` is the approximate overlap between hyperspheres,
-    :math:`k` is the number of features and :math:`E`
+    :math:`k` is the number of samples in the subset and :math:`E`
     is the edge penalty of a sample.
 
     Lower values mean more diversity.
@@ -438,8 +438,8 @@ def hypersphere_overlap_of_subset(x: np.ndarray, x_subset: np.array) -> float:
 
     # lambda parameter controls edge penalty
     lam = (d - 1.0) / d
-    # calculate overlap volume
-    for i in range(0, (k - 1)):
+    # calculate overlap volume and edge penalty of every sample
+    for i in range(0, k):
         for j in range((i + 1), k):
             dist = np.linalg.norm(x_norm[i] - x_norm[j])
             # Overlap penalty
