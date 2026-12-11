@@ -23,6 +23,8 @@
 # --
 """Test Partition-Based Selection Methods."""
 
+import warnings
+
 import numpy as np
 import pytest
 from numpy.testing import assert_equal, assert_raises
@@ -147,6 +149,48 @@ def test_raises_grid_partitioning():
         TypeError, collector.select_from_cluster, grid, 5.0
     )  # Test number selected should be int
     assert_raises(TypeError, collector.select_from_cluster, grid, 5, [5.0])
+
+
+@pytest.mark.parametrize(
+    "method",
+    [
+        "equisized_independent",
+        "equisized_dependent",
+        "equifrequent_independent",
+        "equifrequent_dependent",
+    ],
+)
+def test_grid_partitioning_with_labels(method):
+    r"""Test grid partitioning selects from each cluster when labels are given."""
+    coords, labels = generate_synthetic_data(
+        n_samples=90, n_features=2, n_clusters=3, random_state=42
+    )
+    collector = GridPartition(nbins_axis=3, bin_method=method)
+    selected_ids = collector.select(coords, size=9, labels=labels)
+    assert len(set(selected_ids)) == 9
+    # the clusters have the same size, so three points are selected from each cluster
+    assert_equal(np.bincount(labels[selected_ids]), [3, 3, 3])
+
+
+def test_grid_partitioning_equisized_maximum_in_last_bin():
+    r"""Test equisized partitioning puts the maximum of a feature in the last bin."""
+    x = np.linspace(0.0, 1.0, 9)[:, None]
+    bins = GridPartition(nbins_axis=4).get_bins_from_method(x)
+    assert_equal(sorted(bins.keys()), [(0,), (1,), (2,), (3,)])
+    assert_equal(bins[(3,)], [6, 7, 8])
+
+
+@pytest.mark.parametrize("method", ["equisized_independent", "equisized_dependent"])
+def test_grid_partitioning_equisized_constant_feature(method):
+    r"""Test equisized partitioning when a feature has the same value for all points."""
+    x = np.linspace(0.0, 1.0, 9)
+    collector = GridPartition(nbins_axis=4, bin_method=method)
+    # the constant feature used to give a bin length of zero and nan bin indices
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        bins = collector.get_bins_from_method(np.c_[x, np.zeros(9)])
+    expected = GridPartition(nbins_axis=4, bin_method=method).get_bins_from_method(x[:, None])
+    assert_equal(bins, {key + (0,): value for key, value in expected.items()})
 
 
 def test_medoid():

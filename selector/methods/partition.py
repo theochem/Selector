@@ -122,8 +122,12 @@ class GridPartition(SelectionBase):
         axis_minimum = np.min(X, axis=0)
         axis_maximum = np.max(X, axis=0)
         bin_length = (axis_maximum - axis_minimum) / nbins_axis
+        # a feature with a single value has a bin length of zero, so put all its points in bin 0
+        bin_length = np.where(bin_length > 0, bin_length, 1.0)
         # assign each sample to a bin along each dimension (floor_divide returns array of integers)
         bin_index = np.floor_divide(X - axis_minimum, bin_length)
+        # the maximum of a feature is on the upper edge of the last bin, so keep it in that bin
+        bin_index = np.minimum(bin_index, nbins_axis - 1)
         # get unique bin indices (occupied by samples) and indices of the unique array
         # (along specified axis) that can be used to reconstruct bin_index
         # in other words, unique_bin_index[inverse_index] gives back bin_index array
