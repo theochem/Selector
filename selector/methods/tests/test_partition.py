@@ -183,3 +183,12 @@ def test_medoid():
     selector = Medoid()
     selected_ids = selector.select(features, size=2)
     assert_equal(selected_ids, [0, 3])
+
+
+def test_equisized_bins_boundary_and_constant_feature():
+    """Test equisized binning clamps max values to nbins_axis - 1 and handles constant features."""
+    X = np.array([[0.0, 1.0], [0.5, 1.0], [1.0, 1.0]])
+    unique_bins, inverse = GridPartition.partition_points_to_bins_equisized(X, nbins_axis=2)
+    assert_equal(unique_bins, np.array([[0, 0], [1, 0]]))
+    assert_equal(inverse, np.array([0, 1, 1]))
+    assert np.issubdtype(unique_bins.dtype, np.integer)
