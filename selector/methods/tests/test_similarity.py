@@ -1319,6 +1319,7 @@ def test_calculate_medoid_isim(sim_idx):
     sim_idx = NSimilarity(method="isim", similarity_index=sim_idx)
     medoid = sim_idx.calculate_medoid(X=data)
     assert_equal(medoid, ref_medoid)
+    assert_equal(sim_idx.calculate_medoid(X=data, c_total=data.sum(axis=0)), ref_medoid)
 
 
 # test outlier selection
@@ -1326,10 +1327,11 @@ def test_calculate_medoid_isim(sim_idx):
 def test_calculate_outlier_isim(sim_idx):
     data = _get_binary_data()
     isim_dict = _get_ref_isim_dict()
-    ref_medoid = isim_dict[sim_idx]["outlier"]
+    ref_outlier = isim_dict[sim_idx]["outlier"]
     sim_idx = NSimilarity(method="isim", similarity_index=sim_idx)
-    medoid = sim_idx.calculate_outlier(X=data)
-    assert_equal(medoid, ref_medoid)
+    outlier = sim_idx.calculate_outlier(X=data)
+    assert_equal(outlier, ref_outlier)
+    assert_equal(sim_idx.calculate_outlier(X=data, c_total=data.sum(axis=0)), ref_outlier)
 
 
 # --------------------------------------------------------------------------------------------- #
