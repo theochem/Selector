@@ -41,9 +41,9 @@ The ideas behind the similarity-based selection methods are described in the fol
 
 import math
 import random
+import warnings
 from math import log
 from typing import List, Optional, Union
-import warnings
 
 import numpy as np
 
@@ -285,6 +285,24 @@ class NSimilarity(SelectionBase):
 
         return index
 
+    @staticmethod
+    def _complement_sums(X: np.ndarray, c_total: Optional[np.ndarray], target: str) -> np.ndarray:
+        """Return the column sums after leaving out each row of X in turn."""
+        if not isinstance(X, np.ndarray):
+            raise TypeError("Input data is not a np.ndarray, please input the right data type")
+        if X.ndim != 2:
+            raise ValueError(
+                f"Data must be a two dimensional np.ndarray for calculating the {target}."
+            )
+        if X.shape[0] < 3:
+            raise ValueError(f"Input data must have at least 3 rows to calculate the {target}.")
+
+        if c_total is None:
+            c_total = np.sum(X, axis=0)
+        elif X.shape[1] != len(c_total):
+            raise ValueError("Dimensions of objects and columnwise sum differ")
+        return c_total - X
+
     def calculate_medoid(self, X: np.ndarray, c_total=None) -> int:
         """Calculate the medoid of a set of real-valued vectors or binary objects.
 
@@ -295,24 +313,7 @@ class NSimilarity(SelectionBase):
         c_total:
             np.array with the columnwise sums of the data, not necessary to provide.
         """
-        # Check if the data is a np.ndarray of a list
-        if not isinstance(X, np.ndarray):
-            raise TypeError("Input data is not a np.ndarray, please input the right data type")
-        # Check if the data is one dimensional
-        if X.ndim != 2:
-            raise ValueError(
-                "Data must be a two dimensional np.ndarray for calculating the medoid."
-            )
-        # Check if the data has at least 3 rows
-        if X.shape[0] < 3:
-            raise ValueError("Input data must have at least 3 rows to calculate the medoid.")
-
-        # check if c_total is provided and if not, calculate it
-        if c_total is None:
-            c_total = np.sum(X, axis=0)
-        # if c_total is provided, check if it has the same number of columns as the data
-        elif c_total is not None and len(X[0]) != len(c_total):
-            raise ValueError("Dimensions of objects and columnwise sum differ")
+        comp_sums = self._complement_sums(X, c_total, "medoid")
 
         # get the total number of objects
         nsamples = X.shape[0]
@@ -324,9 +325,6 @@ class NSimilarity(SelectionBase):
         # value should be a warranty that a exist a sample with similarity lower than min_sim. The
         # max possible similarity value for set of samples is 1.00.
         min_sim = 1.01
-
-        # For each sample in the set, calculate the column-wise sum of the data without the sample
-        comp_sums = c_total - X
 
         # The medoid is calculated using an instance of the SimilarityIndex class with the same
         # parameters as the current class, but with the inv_order = 1
@@ -363,25 +361,7 @@ class NSimilarity(SelectionBase):
         c_total: np.array, optional
             np.array with the column-wise sums of the data.
         """
-        # Check if the data is a np.ndarray of a list
-        if not isinstance(X, np.ndarray):
-            raise TypeError("Input data is not a np.ndarray, please input the right data type")
-        # Check if the data is one dimensional
-        if X.ndim != 2:
-            raise ValueError(
-                "Data must be a two dimensional np.ndarray for calculating the outlier."
-            )
-        # Check if the data has at least 3 rows
-        if X.shape[0] < 3:
-            raise ValueError("Input data must have at least 3 rows to calculate the outlier.")
-
-        # check if c_total is provided and if not, calculate it
-        if c_total is None:
-            c_total = np.sum(X, axis=0)
-        # if c_total is provided, check if it has the same number of columns as the data
-        elif c_total is not None and len(X[0]) != len(c_total):
-            raise ValueError("Dimensions of objects and columnwise sum differ")
-
+        comp_sums = self._complement_sums(X, c_total, "outlier")
         nsamples = X.shape[0]
 
         # Initialize the selected index with a number outside the possible index values
@@ -391,12 +371,6 @@ class NSimilarity(SelectionBase):
         # value should be a warranty that a exist a sample with similarity lower than min_sim. The
         # min possible similarity value for set of samples is 0.00.
         max_sim = -0.01
-
-        # For each sample in the set, calculate the columnwise sum of the data without the sample
-        comp_sums = c_total - X
-
-        # The outlier is calculated using an instance of the SimilarityIndex class with the same
-        # parameters as the current class, but with the inv_order = 1
 
         # for each sample calculate the similarity index of the complete set without the sample
         for idx, obj in enumerate(comp_sums):
