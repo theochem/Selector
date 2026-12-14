@@ -165,22 +165,14 @@ class GridPartition(SelectionBase):
         # xp denote the integer index of `n_samples points and fp the corresponding feature values.
         # now, the value of feature is interpolated for the indices corresponding to lower and
         # upper ranges of bins denoted by x. The x indices are obtained by evenly dividing the
-        # (0, n_samples) into nbins_axis bins (hence nbins_axis + 1 for number of samples indices).
-        # Obviously, in this way, the bins have roughly `n_samples` points.
-        # Note that the starting and ending indices of the bins are always 0 and n_samples,
-        # corresponding to the minimum and maximum of the feature values.
+        # sample indices (0, n_samples - 1) into nbins_axis bins (hence nbins_axis + 1 indices).
+        # In this way, the number of points in the bins differs by at most one (without ties).
         # The resulting bins_edge defines a monotonically increasing array of bin edges, including
         # the rightmost edge, allowing for non-uniform bin widths.
         # The bins_edge[0] and bins_edge[-1] correspond to the min and max of the feature values.
         bins_edge = np.interp(
-            x=np.linspace(0, n_samples, nbins_axis + 1), xp=np.arange(n_samples), fp=np.sort(X)
+            x=np.linspace(0, n_samples - 1, nbins_axis + 1), xp=np.arange(n_samples), fp=np.sort(X)
         )
-        # Note: alternatively, one can use x=np.linspace(0, n_samples - 1, nbins_axis + 1) so
-        # that the ending index corresponds to the index of the last sample point. This would not
-        # be an issue, because the numpy interpolate function np.interp has two attributes called
-        # right/left, so if the value x is outside the interpolating domain, then it returns the
-        # closest data point fp[-1]/fp[0], respectively. This causes the partition into bins to
-        # always include the endpoints.
 
         # To assign samples into bins, sample features are subtracted from the bins_edge, and
         # the index of the bins_edge where the difference switches from negative to positive is
