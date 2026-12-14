@@ -99,7 +99,7 @@ def test_grid_partitioning_equisized_dependent_on_simple_example():
 @pytest.mark.parametrize("numb_pts", [4])
 def test_grid_partitioning_equifrequent_dependent_on_simple_example(numb_pts):
     r"""Test equifrequent dependent grid partitioning on a grid with one extra point."""
-    # The grid is a uniform grid from 1 to 4 on the x-axis and 0 to 3 on the y-axis.
+    # The grid is a uniform grid from 0 to 3 on the x-axis and 0 to 3 on the y-axis.
     x = np.linspace(0, 3, numb_pts)
     y = np.linspace(0, 3, numb_pts)
     X, Y = np.meshgrid(x, y)
