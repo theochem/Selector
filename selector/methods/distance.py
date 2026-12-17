@@ -541,20 +541,20 @@ class DISE(SelectionBase):
 
         # set up the ref_index as when is None
         if self.ref_index is None:
-            self.ref_index = get_initial_selection(
+            ref_index = get_initial_selection(
                 x=None,
                 x_dist=distances,
                 ref_index=self.ref_index,
                 fun_dist=None,
-            )
+            )[0]
         # set up the ref_index for integer and list of integers
         elif isinstance(self.ref_index, (int, list)):
-            self.ref_index = get_initial_selection(
+            ref_index = get_initial_selection(
                 x=x,
                 x_dist=distances,
                 ref_index=self.ref_index,
                 fun_dist=None,
-            )
+            )[0]
         # not supported ref_index
         else:
             raise ValueError(
@@ -563,13 +563,15 @@ class DISE(SelectionBase):
 
         # # calculate distance of all samples from reference sample; distance is a (n_samples,) array
         # # this includes the distance of reference sample from itself, which is 0
-        # distances = spatial.minkowski_distance(x[self.ref_index], x, p=self.p)
-        distances_ref = distances[self.ref_index[0], :]
+        # distances = spatial.minkowski_distance(x[ref_index], x, p=self.p)
+        distances_ref = distances[ref_index, :]
 
         # get sorted index of samples based on their distance from reference (closest to farthest)
-        # the first index will be the ref_index which has distance of zero
+        # ensure ref_index is first even if duplicate points also have distance zero
         index_sorted = np.argsort(distances_ref)
-        assert index_sorted[0] == self.ref_index
+        if index_sorted[0] != ref_index:
+            ref_pos = np.where(index_sorted == ref_index)[0][0]
+            index_sorted[0], index_sorted[ref_pos] = index_sorted[ref_pos], index_sorted[0]
         # construct KDTree for quick nearest-neighbor lookup
         kdtree = spatial.KDTree(x)
 

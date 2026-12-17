@@ -582,3 +582,28 @@ def test_directed_sphere_proportional_selection():
     assert_equal((labels[selected_ids] == 1).sum(), 2)
     # check the number of points selected from cluster three
     assert_equal((labels[selected_ids] == 2).sum(), 3)
+
+
+def test_directed_sphere_clusters_default_ref_index():
+    """Test DISE with ref_index=None does not leak cluster medoid across clusters."""
+    rng = np.random.default_rng(0)
+    cluster_0 = rng.normal(size=(20, 3))
+    cluster_0[15] = np.mean(cluster_0, axis=0)
+    cluster_1 = rng.normal(size=(10, 3))
+    x = np.vstack([cluster_0, cluster_1])
+    labels = np.array([0] * 20 + [1] * 10)
+
+    collector = DISE(r0=0.5, ref_index=None)
+    selected_ids = collector.select(x, size=10, labels=labels)
+    assert collector.ref_index is None
+    assert len(selected_ids) == 10
+
+
+def test_directed_sphere_duplicate_ref_index():
+    """Test DISE handles duplicate points sharing distance 0 with ref_index."""
+    x = np.array([[0.0, 0.0], [0.0, 0.0], [1.0, 0.0], [2.0, 0.0]])
+    collector = DISE(r0=0.5, ref_index=1)
+    selected_ids = collector.select(x, size=2)
+    assert collector.ref_index == 1
+    assert selected_ids[0] == 1
+    assert len(selected_ids) == 2
