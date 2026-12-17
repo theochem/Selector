@@ -353,7 +353,14 @@ class OptiSim(SelectionBase):
 
         """
         # set up reference index
-        selected = get_initial_selection(x=x, x_dist=None, ref_index=self.ref_index, fun_dist=None)
+        fun_dist = self.fun_dist
+        if fun_dist is None and self.ref_index is None:
+            fun_dist = lambda arr: spatial.distance.squareform(
+                spatial.distance.pdist(arr, metric="minkowski", p=self.p)
+            )
+        selected = get_initial_selection(
+            x=x, x_dist=None, ref_index=self.ref_index, fun_dist=fun_dist
+        )
         count = len(selected)
 
         # establish a kd-tree for nearest-neighbor lookup
@@ -365,14 +372,15 @@ class OptiSim(SelectionBase):
         # bv will serve as a mask to discard points within radius r of previously selected points
         bv = np.zeros(n_samples)
         candidates = list(range(n_samples))
-        # determine which points are within radius r of initial point
+        # determine which points are within radius r of initial point(s)
         # note: workers=-1 uses all available processors/CPUs
         index_remove = tree.query_ball_point(
-            x[self.ref_index], self.r, eps=self.eps, p=self.p, workers=-1
+            x[selected], self.r, eps=self.eps, p=self.p, workers=-1
         )
-        # exclude points within radius r of initial point from list of candidates using bv mask
-        for idx in index_remove:
-            bv[idx] = 1
+        # exclude points within radius r of initial point(s) from list of candidates using bv mask
+        for idx_list in index_remove:
+            for idx in idx_list:
+                bv[idx] = 1
         candidates = np.ma.array(candidates, mask=bv)
 
         # while there are still remaining candidates to be selected
@@ -426,9 +434,14 @@ class OptiSim(SelectionBase):
             List of indices of selected samples.
 
         """
-        if self.ref_index is not None and self.ref_index >= len(x):
+        if isinstance(self.ref_index, int) and self.ref_index >= len(x):
             raise ValueError(
                 f"ref_index is not less than the number of samples; {self.ref_index} >= {len(x)}."
+            )
+        if isinstance(self.ref_index, list) and any(i >= len(x) for i in self.ref_index):
+            raise ValueError(
+                f"All elements of ref_index must be less than the number of samples; "
+                f"got {self.ref_index} for {len(x)} samples."
             )
         # pass subset of x to optimize_radius if labels is not None
         if labels is not None:

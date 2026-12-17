@@ -582,3 +582,29 @@ def test_directed_sphere_proportional_selection():
     assert_equal((labels[selected_ids] == 1).sum(), 2)
     # check the number of points selected from cluster three
     assert_equal((labels[selected_ids] == 2).sum(), 3)
+
+
+def test_optisim_ref_index_none_and_list():
+    """Test OptiSim works with ref_index=None and list ref_index."""
+    coords, _ = generate_synthetic_data(
+        n_samples=30,
+        n_features=2,
+        n_clusters=1,
+        pairwise_dist=False,
+        metric="euclidean",
+        random_state=42,
+    )
+
+    collector_none = OptiSim(r0=0.5, ref_index=None)
+    selected_none = collector_none.select(coords, size=5)
+    assert len(selected_none) == 5
+    assert len(set(selected_none)) == 5
+
+    collector_list = OptiSim(r0=0.5, ref_index=[0, 3])
+    selected_list = collector_list.select(coords, size=5)
+    assert len(selected_list) == 5
+    assert selected_list[:2] == [0, 3]
+    assert len(set(selected_list)) == 5
+
+    with pytest.raises(ValueError):
+        OptiSim(r0=0.5, ref_index=[100]).select(coords, size=5)
