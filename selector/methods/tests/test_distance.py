@@ -582,3 +582,22 @@ def test_directed_sphere_proportional_selection():
     assert_equal((labels[selected_ids] == 1).sum(), 2)
     # check the number of points selected from cluster three
     assert_equal((labels[selected_ids] == 2).sum(), 3)
+
+
+def test_proportional_selection_underallocated_and_small_size():
+    """Test proportional selection when rounded cluster totals < size or size < n_clusters."""
+    x = np.arange(30, dtype=float).reshape(15, 2)
+    # Cluster sizes [2, 6, 7], size=11 -> rounded [1, 4, 5] sums to 10 < 11
+    labels = np.array([0] * 2 + [1] * 6 + [2] * 7)
+    selector = MaxMin(fun_dist=lambda coords: pairwise_distances(coords, metric="euclidean"))
+    selected = selector.select(x, size=11, labels=labels, proportional_selection=True)
+    assert len(selected) == 11
+    assert len(set(selected)) == 11
+    assert (labels[selected] == 0).sum() <= 2
+    assert (labels[selected] == 1).sum() <= 6
+    assert (labels[selected] == 2).sum() <= 7
+
+    # size < number of clusters should not call select_from_cluster with size 0
+    selected_small = selector.select(x, size=2, labels=labels, proportional_selection=True)
+    assert len(selected_small) == 2
+    assert len(set(selected_small)) == 2
