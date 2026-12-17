@@ -105,10 +105,13 @@ class SelectionBase(ABC):
             if size_each_cluster_total < size:
                 while size_each_cluster_total < size:
                     # the number of remaining data points in each cluster
-                    size_each_cluster_remaining = unique_label_counts - size_each_cluster_total
+                    size_each_cluster_remaining = unique_label_counts - size_each_cluster
                     # skip the clusters with no data points left
-                    size_each_cluster_remaining[size_each_cluster_remaining == 0] = np.inf
-                    smallest_cluster_index = np.argmin(size_each_cluster_remaining)
+                    valid = size_each_cluster_remaining > 0
+                    if not np.any(valid):
+                        break
+                    masked_remaining = np.where(valid, size_each_cluster_remaining, np.inf)
+                    smallest_cluster_index = np.argmin(masked_remaining)
                     size_each_cluster[smallest_cluster_index] += 1
                     size_each_cluster_total += 1
             # when the total of data points in each class is more than the required number
@@ -155,7 +158,7 @@ class SelectionBase(ABC):
             size_each_cluster = np.full(num_clusters, size_each_cluster)
 
         for unique_label, size_sub in zip(unique_labels, size_each_cluster):
-            if pop_clusters[unique_label] != 0:
+            if pop_clusters[unique_label] != 0 and size_sub > 0:
                 # sample size_each_cluster ids from cluster labeled unique_label
                 cluster_ids = np.where(labels == unique_label)[0]
                 selected = self.select_from_cluster(x, size_sub, cluster_ids)
