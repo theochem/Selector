@@ -23,7 +23,6 @@
 # --
 
 """Test Diversity Module."""
-import warnings
 
 import numpy as np
 import pytest
