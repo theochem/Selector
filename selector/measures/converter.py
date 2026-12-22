@@ -310,11 +310,8 @@ def co_occurrence(x: np.ndarray) -> np.ndarray:
         Co-occurrence array.
 
     """
-    # compute sums along each axis
-    i = np.sum(x, axis=0, keepdims=True)
-    j = np.sum(x, axis=1, keepdims=True)
-    # multiply sums to scalar value
-    bottom = np.dot(i, j)
+    # product of the row sum of i and the column sum of j, for each pair (i, j)
+    bottom = np.outer(np.sum(x, axis=1), np.sum(x, axis=0))
     # multiply each element by the sum of entire array
     top = x * np.sum(x)
     # evaluate function as a whole
@@ -343,11 +340,8 @@ def gravity(x: np.ndarray) -> np.ndarray:
         Symmetric gravity array.
 
     """
-    # compute sums along each axis
-    i = np.sum(x, axis=0, keepdims=True)
-    j = np.sum(x, axis=1, keepdims=True)
-    # multiply sums to scalar value
-    top = np.dot(i, j)
+    # product of the row sum of i and the column sum of j, for each pair (i, j)
+    top = np.outer(np.sum(x, axis=1), np.sum(x, axis=0))
     # multiply each element by the sum of entire array
     bottom = x * np.sum(x)
     # take square root of the fraction
