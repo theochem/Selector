@@ -149,6 +149,29 @@ def test_maxmin():
     assert_equal(selected_mocked, [0, 1, 2, 3, 4, 5, 6, 7, 8, 16, 15, 10, 13, 9, 18])
 
 
+@pytest.mark.parametrize(
+    "method, labels, size, expected_counts",
+    [
+        # all clusters are exhausted at the same time
+        (MaxMin, [0, 0, 1, 1], 4, [2, 2]),
+        (MaxSum, [0, 0, 1, 1], 4, [2, 2]),
+        # clusters are exhausted one after the other
+        (MaxMin, [0, 0, 0, 1], 4, [3, 1]),
+        (MaxSum, [0, 0, 0, 1], 4, [3, 1]),
+        # only cluster 0 is exhausted; its unused quota is spread over the others
+        (MaxMin, [0] + [1] * 4 + [2] * 5, 7, [1, 3, 3]),
+    ],
+)
+def test_non_proportional_selection_exhausted_clusters(method, labels, size, expected_counts):
+    """Test MaxMin and MaxSum with equal selection when clusters are fully selected."""
+    labels = np.array(labels)
+    x = np.random.default_rng(42).normal(size=(len(labels), 2))
+    collector = method(lambda x: pairwise_distances(x, metric="euclidean"))
+    selected = collector.select(x, size=size, labels=labels, proportional_selection=False)
+    assert_equal(len(set(selected)), size)
+    assert_equal(np.bincount(labels[selected]), expected_counts)
+
+
 def test_maxmin_proportional_selection():
     """Test MaxMin class with proportional selection."""
     # generate the first cluster with 3 points
