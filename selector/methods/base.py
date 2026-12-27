@@ -141,6 +141,9 @@ class SelectionBase(ABC):
                             pop_clusters[unique_label] = 0
                 # update number of samples to be selected from each cluster
                 totally_used_clusters = list(pop_clusters.values()).count(0)
+                # nothing left to distribute when every cluster is fully selected
+                if totally_used_clusters == num_clusters:
+                    break
                 size_each_cluster = (size - len(np.hstack(selected_ids))) // (
                     num_clusters - totally_used_clusters
                 )
